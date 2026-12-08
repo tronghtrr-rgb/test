@@ -5,10 +5,7 @@ local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 
 local CONFIG_DIR = "VANTRONG_HUB"
-local KEY_FILE = CONFIG_DIR .. "/script_key.txt"
 local LAST_FILE = CONFIG_DIR .. "/loader_last.txt"
-
-local ACCESS_KEY = "VANTRONGCRACKIOS"
 
 local SCRIPTS = {
 	{ Id = "farm", Name = "Farm", Desc = "Leveling & all-in-one", Icon = "F",
@@ -64,24 +61,7 @@ local function WriteFile(path, text)
 	end)
 end
 
-local function LoadSavedKey()
-	for _, name in ipairs({ "script_key", "Key" }) do
-		local v = Trim(env[name])
-		if v ~= "" then return v end
-	end
-	return ReadFile(KEY_FILE) or ""
-end
-
-local function ApplyKey(key)
-	env.script_key = key
-	env.Key = key
-	_G.script_key = key
-	script_key = key
-	WriteFile(KEY_FILE, key)
-end
-
 local VI = {
-	["Auto"] = "Mặc định",
 	["Leveling & all-in-one"] = "Cày cấp và đa năng",
 	["Auto dungeon"] = "Tự động phó bản",
 	["Kaitun to level 3000"] = "Kaitun đến cấp 3000",
@@ -89,46 +69,12 @@ local VI = {
 	["Kaitun to Godhuman"] = "Kaitun đến Godhuman",
 	["Server hop boss hunt"] = "Đổi máy chủ săn boss",
 	["Select script"] = "Chọn script",
-	["Language"] = "Ngôn ngữ",
-	["Key"] = "Key",
-	["Paste your key here"] = "Dán key của bạn vào đây",
-	["Get key"] = "Lấy key",
-	["Enter key to open menu"] = "Nhập key để vào menu",
-	["Wrong key. Try again"] = "Sai key. Nhập lại",
-	["Key accepted, opening menu…"] = "Key đúng, đang mở menu…",
-	["Copied"] = "Đã chép",
 	["Join our Discord"] = "Tham gia Discord",
 	["Link copied"] = "Đã sao chép liên kết",
 	["Launch"] = "Khởi chạy",
-	["Launch anyway"] = "Vẫn khởi chạy",
 	["Launching…"] = "Đang khởi chạy…",
-	["Checking key…"] = "Đang kiểm tra…",
-	["Checking your key…"] = "Đang kiểm tra key của bạn…",
-	["Your key is saved for server hops"] = "Key được lưu để dùng khi đổi máy chủ",
-	["Key link copied, open it in your browser"] = "Đã chép liên kết, hãy mở bằng trình duyệt",
-	["Clipboard not supported, link pasted into the box"] = "Không hỗ trợ clipboard, liên kết đã dán vào ô",
 	["Discord link copied, paste it in your browser"] = "Đã chép liên kết Discord, dán vào trình duyệt",
-	["Enter your key first"] = "Hãy nhập key trước",
 	["Select a script first"] = "Hãy chọn script trước",
-	["Key valid, %s"] = "Key hợp lệ, %s",
-	["lifetime key"] = "key vĩnh viễn",
-	["expires soon"] = "sắp hết hạn",
-	["expires in %dd %dh"] = "còn %d ngày %d giờ",
-	["expires in %dh %dm"] = "còn %d giờ %d phút",
-	["expires in %dm"] = "còn %d phút",
-	["Key server timed out. Click again to launch anyway"] = "Máy chủ key quá hạn. Bấm lại để vẫn khởi chạy",
-	["Could not reach the key server. Click again to launch anyway"] = "Không kết nối được máy chủ key. Bấm lại để vẫn chạy",
-	["Key check failed: %s"] = "Kiểm tra key thất bại: %s",
-	["Key expired. Click Get key for a new one"] = "Key hết hạn. Bấm Lấy key để nhận key mới",
-	["This key is blacklisted. Contact us on Discord"] = "Key bị cấm. Liên hệ chúng tôi trên Discord",
-	["Key is locked to another device. Reset HWID (Get key page or Discord bot)"] = "Key đã gắn máy khác. Reset HWID (trang lấy key hoặc bot Discord)",
-	["Key does not exist. Check it or get a new one"] = "Key không tồn tại. Kiểm tra lại hoặc lấy key mới",
-	["Invalid key format. Paste the full 32-character key"] = "Sai định dạng. Dán đủ key 32 ký tự",
-	["This script is unavailable right now. Report it on Discord"] = "Script tạm thời không dùng được. Báo trên Discord",
-	["Your executor is not supported by the key system"] = "Hệ thống key không hỗ trợ executor của bạn",
-	["Key check blocked by security. Try again"] = "Bị chặn vì bảo mật. Hãy thử lại",
-	["Your system clock is wrong. Sync it and try again"] = "Đồng hồ máy sai. Đồng bộ rồi thử lại",
-	["Key server error. Try again or launch anyway"] = "Lỗi máy chủ key. Thử lại hoặc vẫn khởi chạy",
 	["Failed to load %s. Re-run the loader."] = "Không tải được %s. Hãy chạy lại loader.",
 }
 
@@ -150,10 +96,6 @@ local function Say(obj, text, ...)
 	local entry = { Prop = "Text", Text = text, Args = { ... } }
 	localized[obj] = entry
 	Render(obj, entry)
-end
-
-local function KeyOk(key)
-	return string.upper(Trim(key)) == ACCESS_KEY
 end
 
 local function GuiParent()
@@ -311,8 +253,7 @@ local LIST_LABEL_Y = PAD + BANNER_H + 16
 local LIST_Y = LIST_LABEL_Y + 22
 local ROW_H, ROW_GAP = 46, 4
 local LIST_H = #SCRIPTS * ROW_H + (#SCRIPTS - 1) * ROW_GAP
-local KEY_Y = LIST_Y + LIST_H + 12
-local DISCORD_Y = KEY_Y + 22 + 40 + 10
+local DISCORD_Y = LIST_Y + LIST_H + 18
 local STATUS_Y = DISCORD_Y + 38 + 8
 local RUN_Y = STATUS_Y + 38
 local H = RUN_Y + 42 + 34
@@ -583,43 +524,6 @@ for i, s in ipairs(SCRIPTS) do
 	end)
 end
 
-SectionLabel("Key", KEY_Y)
-
-local keyField = New("Frame", {
-	Size = UDim2.new(1, -PAD * 2, 0, 40),
-	Position = UDim2.fromOffset(PAD, KEY_Y + 22),
-	BackgroundColor3 = Color3.new(0, 0, 0),
-	BackgroundTransparency = 0.55,
-	Parent = panel,
-}, { Corner(11) })
-local keyStroke = Stroke(WHITE, 0.9)
-keyStroke.Parent = keyField
-
-local keyBox = New("TextBox", {
-	Size = UDim2.new(1, -28, 1, 0),
-	Position = UDim2.fromOffset(14, 0),
-	BackgroundTransparency = 1,
-	Text = LoadSavedKey(),
-	PlaceholderColor3 = C.Dim,
-	Font = Enum.Font.GothamMedium,
-	TextSize = 14,
-	TextColor3 = C.Text,
-	ClearTextOnFocus = false,
-	TextXAlignment = Enum.TextXAlignment.Left,
-	TextTruncate = Enum.TextTruncate.AtEnd,
-	Parent = keyField,
-})
-if FONT.Medium then keyBox.FontFace = FONT.Medium end
-if not KeyOk(Trim(keyBox.Text)) then keyBox.Text = "" end
-localized[keyBox] = { Prop = "PlaceholderText", Text = "Enter key to open menu", Args = {} }
-Render(keyBox, localized[keyBox])
-keyBox.Focused:Connect(function()
-	Tween(keyStroke, 0.2, { Transparency = 0.65 })
-end)
-keyBox.FocusLost:Connect(function()
-	Tween(keyStroke, 0.2, { Color = WHITE, Transparency = 0.9 })
-end)
-
 local DISCORD_BLUE = Color3.fromRGB(88, 101, 242)
 local DISCORD_HOVER = Color3.fromRGB(110, 122, 246)
 local discordBtn = New("TextButton", {
@@ -706,14 +610,6 @@ end)
 runBtn.MouseButton1Down:Connect(function() Tween(runScale, 0.1, { Scale = 0.97 }) end)
 runBtn.MouseButton1Up:Connect(function() Tween(runScale, 0.2, { Scale = 1 }) end)
 
-Say(Text({
-	Size = UDim2.new(1, -PAD * 2, 0, 14),
-	Position = UDim2.new(0, PAD, 1, -24),
-	TextSize = 12,
-	TextColor3 = C.Dim,
-	TextXAlignment = Enum.TextXAlignment.Center,
-	Parent = panel,
-}), "Your key is saved for server hops")
 
 do
 	local last = ReadFile(LAST_FILE)
@@ -805,15 +701,7 @@ closeBtn.MouseButton1Click:Connect(function() Close() end)
 
 local running = false
 
-local function KeyError(text, ...)
-	SetStatus(text, C.Bad, ...)
-	Tween(keyStroke, 0.2, { Color = C.Bad, Transparency = 0.2 })
-	task.delay(1.2, function() if alive then Tween(keyStroke, 0.4, { Color = WHITE, Transparency = 0.9 }) end end)
-	task.spawn(Shake)
-end
-
-local function StartScript(target, key)
-	ApplyKey(key)
+local function StartScript(target)
 	WriteFile(LAST_FILE, target.Id)
 	Say(runText, "Launching…")
 	Close()
@@ -836,15 +724,6 @@ local function StartScript(target, key)
 end
 local function Launch()
 	if running or not alive then return end
-	local key = Trim(keyBox.Text)
-	if key == "" then
-		KeyError("Enter your key first")
-		return
-	end
-	if not KeyOk(key) then
-		KeyError("Wrong key. Try again")
-		return
-	end
 	local target
 	for _, s in ipairs(SCRIPTS) do
 		if s.Id == selected then target = s end
@@ -856,17 +735,14 @@ local function Launch()
 	end
 
 	running = true
-	SetStatus("Key accepted, opening menu…", C.Good)
+	SetStatus("Launching…", C.Sub)
 	Say(runText, "Launching…")
-	task.wait(0.25)
+	task.wait(0.2)
 	running = false
-	if alive then StartScript(target, key) end
+	if alive then StartScript(target) end
 end
 
 runBtn.MouseButton1Click:Connect(Launch)
-keyBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then Launch() end
-end)
 
 for _, f in ipairs(fadeTargets) do f[1][f[2]] = 1 end
 Tween(blur, 0.4, { Size = 14 })
